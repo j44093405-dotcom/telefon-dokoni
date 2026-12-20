@@ -1,0 +1,13 @@
+# Mahsulot rasmlari (mualliflik huquqi sababli repo'ga kirmaydi)
+images/*.jpg
+images/*.png
+images/*.webp
+
+# Mahalliy sozlamalar va parollar
+config.local.php
+*.env
+.env
+
+# Tizim fayllari
+.DS_Store
+Thumbs.db
