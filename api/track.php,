@@ -1,0 +1,30 @@
+<?php
+// Mijoz o'z buyurtmasi holatini ko'radi: buyurtma raqami + telefon bo'yicha
+require __DIR__ . '/../config.php';
+header('Content-Type: application/json; charset=utf-8');
+
+$id    = (int)($_GET['id'] ?? 0);
+$phone = preg_replace('/\D+/', '', $_GET['phone'] ?? '');
+
+if ($id <= 0 || strlen($phone) < 9) {
+    echo json_encode(['ok' => false, 'error' => 'Buyurtma raqami va telefonni to‘g‘ri kiriting'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$st = $pdo->prepare('SELECT id, total, status, created_at FROM orders WHERE id = ? AND RIGHT(customer_phone, 9) = ?');
+$st->execute([$id, substr($phone, -9)]);
+$order = $st->fetch();
+
+if (!$order) {
+    echo json_encode(['ok' => false, 'error' => 'Bunday buyurtma topilmadi'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$it = $pdo->prepare('SELECT oi.qty, p.name FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?');
+$it->execute([$id]);
+
+$order['id'] = (int)$order['id'];
+$order['total'] = (int)$order['total'];
+$order['items'] = $it->fetchAll();
+
+echo json_encode(['ok' => true, 'order' => $order], JSON_UNESCAPED_UNICODE);
